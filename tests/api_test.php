@@ -118,6 +118,10 @@ try {
     fails(fn()=>motor_validate_state(changed('payments','amount',11001)), 'PAYMENT_EXCEEDS_TOTAL', 'Overpayment rejected against rounded line totals');
     $s=fixture(); $s['payments'][0]['amount']=11000;
     check(motor_validate_state($s)===$s, 'Exact fully paid total accepted with decimal labor quantity');
+    $s=fixture(); $s['orders'][0]['items']=[['id'=>'rounding-item','kind'=>'labor','partId'=>'','name'=>'Fractional service','qty'=>1.005,'price'=>100]]; $s['payments'][0]['amount']=101;
+    check(motor_validate_state($s)===$s, 'Half-cent decimal rounding agrees with JavaScript at 1.005 (regression)');
+    $s['orders'][0]['items'][0]['qty']=1.0004;
+    fails(fn()=>motor_validate_state($s), 'INVALID_STATE', 'Quantities with more than three decimals rejected consistently');
     fails(fn()=>motor_validate_state(changed('orders','status','cancelled')), 'PAYMENT_ON_CANCELLED_ORDER', 'Payment on cancellation rejected');
     fails(fn()=>motor_validate_state(changed('payments','amount',10.5)), 'INVALID_STATE', 'Fractional cents rejected');
     fails(fn()=>motor_validate_state(changed('orders','discount',11001)), 'INVALID_STATE', 'Discount larger than total rejected');

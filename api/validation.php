@@ -152,9 +152,12 @@ function motor_validate_state(mixed $state): array
             motor_fields($item, ['id','kind','partId','name','qty','price']);
             motor_enum($item['kind'] ?? null, ['part','labor']);
             motor_text($item['name'] ?? null, 200, true);
-            motor_number($item['qty'] ?? null, 0.000001, 1000000);
+            motor_number($item['qty'] ?? null, 0.001, 1000000);
+            if (abs($item['qty'] * 1000 - round($item['qty'] * 1000)) > 0.00001) motor_fail();
             motor_number($item['price'] ?? null, 0, 10000000000, true);
-            $sum += (int)round($item['qty'] * $item['price']);
+            $line = floor((round($item['qty'] * 1000) * $item['price'] + 500) / 1000);
+            if ($line > 1000000000000) motor_fail();
+            $sum += (int)$line;
             if ($sum > 1000000000000) motor_fail();
             if (!empty($item['partId'])) {
                 if ($item['kind'] !== 'part') motor_fail('INVALID_REFERENCE');

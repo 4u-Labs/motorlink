@@ -15,7 +15,8 @@ function text(v,max=1000,required=false) { assert(typeof v==='string'&&v.length<
 function number(v,max=1e12,integer=false) { assert(typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=max&&(!integer||Number.isInteger(v))); }
 function date(v,optional=false) { assert(typeof v==='string'&&((optional&&v==='')||(/^\d{4}-\d{2}-\d{2}$/.test(v)&&new Date(`${v}T12:00:00Z`).toISOString().slice(0,10)===v))); }
 function stamp(v) { assert(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?Z$/.test(v)&&Number.isFinite(Date.parse(v))); date(v.slice(0,10)); }
-export function total(order) { return Math.max(0,order.items.reduce((sum,i)=>sum+Math.round(i.qty*i.price),0)-order.discount); }
+export function lineTotal(item) { return Math.floor((Math.round(item.qty*1000)*item.price+500)/1000); }
+export function total(order) { return Math.max(0,order.items.reduce((sum,i)=>sum+lineTotal(i),0)-order.discount); }
 export function paid(state,orderId) { return state.payments.filter(p=>p.orderId===orderId).reduce((s,p)=>s+p.amount,0); }
 export function balance(state,order) { return Math.max(0,total(order)-paid(state,order.id)); }
 export function stock(state,partId,excludeOrder='') { const part=state.parts.find(p=>p.id===partId); return part ? (part.stock-state.orders.filter(o=>o.id!==excludeOrder&&CONSUMING.includes(o.status)).flatMap(o=>o.items).filter(i=>i.partId===partId&&i.kind==='part').reduce((s,i)=>s+i.qty,0)) : 0; }
@@ -34,9 +35,9 @@ export function validateState(s) {
   assert(has('customers',o.customerId)&&has('vehicles',o.vehicleId),'VEHICLE_REQUIRED');assert(s.vehicles.find(v=>v.id===o.vehicleId).customerId===o.customerId,'VEHICLE_CUSTOMER_MISMATCH');
   number(o.number,1e9,true);assert(o.number>0&&!orderNumbers.has(o.number));orderNumbers.add(o.number);
   assert(STATUSES.includes(o.status)&&['normal','high'].includes(o.priority));text(o.technician,100);stamp(o.createdAt);date(o.dueDate,true);text(o.symptoms,4000,true);text(o.notes,4000);number(o.mileage,1e9);number(o.discount,1e10,true);
-  assert(Array.isArray(o.items)&&o.items.length<=200);const itemIds=new Set();o.items.forEach(i=>{assert(isObject(i)&&uuid.test(i.id)&&!itemIds.has(i.id));itemIds.add(i.id);assert(['part','labor'].includes(i.kind));text(i.name,200,true);number(i.qty,1e6);assert(i.qty>0);number(i.price,1e10,true);text(i.partId,36);assert(i.kind!=='part'||i.partId===''||has('parts',i.partId),'PART_REQUIRED');assert(i.kind!=='labor'||i.partId==='');});
-  assert(o.discount<=o.items.reduce((a,i)=>a+Math.round(i.qty*i.price),0),'INVALID_DISCOUNT');
-  assert(['pending','approved','declined'].includes(o.approval));text(o.approvedAt,40);assert(!CONSUMING.includes(o.status)||o.approval==='approved','APPROVAL_REQUIRED');
+  assert(Array.isArray(o.items)&&o.items.length<=200);const itemIds=new Set();o.items.forEach(i=>{assert(isObject(i)&&uuid.test(i.id)&&!itemIds.has(i.id));itemIds.add(i.id);assert(['part','labor'].includes(i.kind));text(i.name,200,true);number(i.qty,1e6);assert(i.qty>=0.001&&Math.abs(i.qty*1000-Math.round(i.qty*1000))<0.00001,'INVALID_QUANTITY');number(i.price,1e10,true);text(i.partId,36);assert(i.kind!=='part'||i.partId===''||has('parts',i.partId),'PART_REQUIRED');assert(i.kind!=='labor'||i.partId==='');});
+  assert(o.discount<=o.items.reduce((a,i)=>a+lineTotal(i),0),'INVALID_DISCOUNT');
+  assert(['pending','approved','declined'].includes(o.approval));text(o.approvedAt,40);assert(!CONSUMING.includes(o.status)||o.approval==='approved','APPROVAL_REQUIRED');assert(!CONSUMING.includes(o.status)||o.items.length>0);
   assert(Array.isArray(o.inspection)&&o.inspection.length<=100);o.inspection.forEach(i=>{assert(isObject(i)&&uuid.test(i.id)&&['pending','ok','attention','urgent'].includes(i.result));text(i.label,200,true);text(i.note,2000);});
   assert(Array.isArray(o.history)&&o.history.length<=1000);o.history.forEach(h=>{stamp(h.at);assert(STATUSES.includes(h.status));text(h.note,1000);});
   assert(Array.isArray(o.attachments)&&o.attachments.length<=5,'PHOTO_LIMIT');o.attachments.forEach(a=>{assert(uuid.test(a.id));text(a.name,200,true);stamp(a.at);assert(typeof a.data==='string'&&a.data.length<=750000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(a.data),'INVALID_PHOTO');});
