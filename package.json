@@ -1,0 +1,4 @@
+{
+ "name":"motorlink","version":"1.0.0","private":true,"type":"module","description":"Multi-vehicle workshop management · 4u-Labs",
+ "scripts":{"check":"node --check app.js && node --check domain.mjs && node --check demo.mjs && node --check i18n.mjs && node --check docs.js && node --check sw.js","test":"node --test tests/*.test.mjs && php tests/api_test.php"}
+}

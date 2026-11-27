@@ -1,0 +1,14 @@
+.env
+.env.local
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.log
+api_logs.txt
+uploads/
+credentials.json
+.user_uploaded/
+.DS_Store
+node_modules/
+coverage/

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07162c">
+<meta name="description" content="MotorLink: gestão de oficinas para carros, motos, bicicletas e patinetes. Ordens de serviço, inspeções, peças e financeiro.">
+<title>MotorLink — Gestão de oficinas</title><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Ir ao conteúdo / Skip to content</a>
+<div class="app-shell">
+ <aside class="sidebar" id="sidebar" aria-label="Menu">
+  <a class="brand" href="#dashboard"><img src="assets/icon.webp" alt="" width="44" height="44"><span>Motor<span class="brand-accent">Link</span><small data-t="brandTag">Gestão de oficinas</small></span></a>
+  <button class="workspace" id="workspace-button"><span class="workspace-avatar">ML</span><span><strong id="workspace-name">MotorLink</strong><small id="workspace-mode"></small></span><span aria-hidden="true">⌄</span></button>
+  <div class="nav-label" data-t="workspaceLabel">ÁREA DE TRABALHO</div>
+  <nav id="main-nav"></nav>
+  <div class="sidebar-bottom"><button class="nav-link" id="help-button"><span data-icon="help"></span><span data-t="help">Central de ajuda</span></button><button class="nav-link" id="install-button"><span data-icon="install"></span><span data-t="install">Instalar aplicativo</span></button><button class="nav-link" id="labs-button"><span class="labs-mark">4u</span><span>4u-Labs</span><span class="external-mark">↗</span></button><div class="sidebar-footer"><span>MotorLink <small>v1.0</small></span><span id="copyright"></span></div></div>
+ </aside>
+ <button id="nav-scrim" class="nav-scrim" aria-label="Fechar menu / Close menu" hidden></button>
+ <main class="main">
+  <header class="topbar"><div class="page-context"><button class="icon-btn mobile-menu" id="nav-toggle" aria-label="Abrir menu / Open menu" aria-expanded="false"><span data-icon="menu"></span></button><span id="page-context-label"></span></div><div class="top-actions"><label class="search-box"><span data-icon="search"></span><input type="search" id="global-search" data-placeholder="searchAll" aria-label="Buscar / Search"></label><div class="language-switch" aria-label="Idioma / Language"><button data-lang="pt" aria-pressed="true">PT</button><span>|</span><button data-lang="en" aria-pressed="false">EN</button></div><button class="profile-button" id="account-button"><span class="avatar">ML</span><span id="account-label"></span></button></div></header>
+  <div id="mode-banner" class="mode-banner"></div>
+  <div id="content" class="content" tabindex="-1"></div>
+  <footer class="main-footer"><span>© <span id="year"></span> MotorLink · 4u-Labs</span><span><a href="help.html" data-t="help">Ajuda</a><a href="privacy.html" data-t="privacy">Privacidade</a><a href="terms.html" data-t="terms">Termos</a><a href="https://www.paypal.com/ncp/payment/L7YRCS984T33N" target="_blank" rel="noopener noreferrer" data-t="support">Apoiar</a></span></footer>
+ </main>
+</div>
+<dialog id="editor" class="modal"><form id="editor-form" class="modal-panel"><div class="modal-head"><div><div class="eyebrow" id="editor-eyebrow">MOTORLINK</div><h2 id="editor-title"></h2></div><button type="button" class="icon-btn" data-close="editor" aria-label="Fechar / Close">×</button></div><div class="modal-body" id="editor-body"></div><div class="form-error" id="editor-error" role="alert" hidden></div><div class="modal-actions"><button type="button" class="btn secondary" data-close="editor" data-t="cancel">Cancelar</button><button class="btn primary" type="submit" id="editor-save" data-t="save">Salvar</button></div></form></dialog>
+<dialog id="detail" class="modal detail-modal"><div class="modal-panel"><div id="detail-content"></div></div></dialog>
+<dialog id="confirm-dialog" class="modal confirm-modal"><form method="dialog" class="modal-panel"><div class="modal-head"><h2 id="confirm-title"></h2></div><div class="modal-body"><p id="confirm-text"></p></div><div class="modal-actions"><button class="btn secondary" value="cancel" data-t="cancel">Cancelar</button><button class="btn primary" id="confirm-yes" value="confirm" data-t="confirm">Confirmar</button></div></form></dialog>
+<dialog id="labs-dialog" class="modal"><div class="modal-panel"><div class="modal-head"><h2 data-t="labsTitle">4u-Labs — Aplicativos, suporte e comunidade</h2><button class="icon-btn" data-close="labs-dialog" aria-label="Fechar / Close">×</button></div><div class="modal-body" id="labs-content"></div></div></dialog>
+<dialog id="install-dialog" class="modal"><div class="modal-panel"><div class="modal-head"><h2 data-t="install">Instalar aplicativo</h2><button class="icon-btn" data-close="install-dialog" aria-label="Fechar / Close">×</button></div><div class="modal-body"><p data-t="installHelp"></p><ul><li data-t="installAndroid"></li><li data-t="installIOS"></li><li data-t="installDesktop"></li></ul></div></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p>Ative o JavaScript para usar o MotorLink. / Enable JavaScript to use MotorLink.</p></noscript>
+<script type="module" src="app.js"></script>
+</body></html>
